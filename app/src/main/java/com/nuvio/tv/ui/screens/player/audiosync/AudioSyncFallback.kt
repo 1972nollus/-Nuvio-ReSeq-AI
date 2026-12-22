@@ -651,6 +651,8 @@ internal class AudioSyncFallback private constructor(
  */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal object AudioSyncTaps {
+    @Volatile internal var captions: LiveCaptions? = null
+
     @Volatile
     private var active: AudioSubtitleSyncController? = null
 
@@ -667,10 +669,14 @@ internal object AudioSyncTaps {
         AudioSyncExtractorsFactory(factory, object : AudioSampleSink {
             private fun current() = active?.takeIf { it.currentSourceKey == sourceKey }
 
-            override fun wantsSamples(format: Format): Boolean = current()?.wantsSamples(format) == true
+            private fun live() = captions?.takeIf { it.source == sourceKey }
+
+            override fun wantsSamples(format: Format): Boolean =
+                current()?.wantsSamples(format) == true || live()?.wants(format) == true
 
             override fun onSample(format: Format, timeUs: Long, data: ByteArray, offset: Int, size: Int) {
-                current()?.onSample(format, timeUs, data, offset, size)
+                current()?.takeIf { it.wantsSamples(format) }?.onSample(format, timeUs, data, offset, size)
+                live()?.sample(format, timeUs, data, offset, size)
             }
 
             override fun onDiscontinuity() {
@@ -681,10 +687,15 @@ internal object AudioSyncTaps {
     /** Hears the player's own decoded audio where the look-ahead copy can't be decoded. */
     fun wrapAudioSink(sink: AudioSink): AudioSink = PlaybackAudioTap(sink, object : PlaybackPcmListener {
         override fun wantsPlaybackPcm(mediaTimeUs: Long, durationUs: Long): Boolean =
-            active?.wantsPlaybackPcm(mediaTimeUs, durationUs) == true
+            active?.wantsPlaybackPcm(mediaTimeUs, durationUs) == true ||
+                captions?.wantsPlaybackPcm(mediaTimeUs, durationUs) == true
 
         override fun onPlaybackPcm(mono: FloatArray, frames: Int, sampleRate: Int, mediaTimeUs: Long) {
-            active?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
+            val durationUs = frames * 1_000_000L / sampleRate.coerceAtLeast(1)
+            active?.takeIf { it.wantsPlaybackPcm(mediaTimeUs, durationUs) }
+                ?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
+            captions?.takeIf { it.wantsPlaybackPcm(mediaTimeUs, durationUs) }
+                ?.onPlaybackPcm(mono, frames, sampleRate, mediaTimeUs)
         }
     })
 }

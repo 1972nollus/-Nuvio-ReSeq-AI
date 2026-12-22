@@ -1246,8 +1246,8 @@ internal class AudioSubtitleSyncController(
             recognizer?.let(engine::setRecognizer)
             asr = engine
         }
-        analyzer.chunkListener = SpeechSegmenter(engine::offerSegment)
-        liveAnalyzer.chunkListener = SpeechSegmenter(engine::offerSegment)
+        analyzer.chunkListener = SpeechSegmenter(onSegment = engine::offerSegment)
+        liveAnalyzer.chunkListener = SpeechSegmenter(onSegment = engine::offerSegment)
         return AudioSyncDecoder(analyzer, liveAnalyzer) { mime ->
             SyncLog.i("look-ahead capture unavailable for $mime; syncing from playback audio instead")
             liveOnly = true
@@ -1456,7 +1456,7 @@ internal class AudioSubtitleSyncController(
          * Same audio track, tolerating the Format differences between the extractor output and the
          * player's track groups (MergingMediaSource prefixes ids with the child index, e.g. "0:2").
          */
-        private fun matches(a: Format, b: Format): Boolean {
+        internal fun matches(a: Format, b: Format): Boolean {
             if (a == b) return true
             if (a.sampleMimeType != b.sampleMimeType) return false
             val aId = a.id?.replace(periodPrefix, "")

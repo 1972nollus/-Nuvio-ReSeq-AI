@@ -8,7 +8,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.extractor.ExtractorsFactory
 import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncFallback
-import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncSettings
 import com.nuvio.tv.ui.screens.player.audiosync.AudioSyncTaps
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncAnalysisOutcome
 import com.nuvio.tv.ui.screens.player.autosync.AutoSyncCandidateScope
@@ -58,13 +57,9 @@ internal fun PlayerRuntimeController.autoSyncExtractorsFactory(
     headers: Map<String, String>,
 ): ExtractorsFactory {
     AutoSyncPreferences.ensureLoaded(context)
-    if (!AutoSyncPreferences.isEnabled(context)) return delegate
+    val audioDelegate = AudioSyncTaps.wrapExtractors(delegate, url)
+    if (!AutoSyncPreferences.isEnabled(context)) return audioDelegate
     AudioSyncFallback.initialize(context)
-    val audioDelegate = if (AudioSyncSettings.fallbackEnabled.value) {
-        AudioSyncTaps.wrapExtractors(delegate, url)
-    } else {
-        delegate
-    }
     val factory = AutoSyncExtractorsFactory(delegate = audioDelegate, sourceKey = url)
     prefetchAutoSyncIndex(url, headers)
     return factory

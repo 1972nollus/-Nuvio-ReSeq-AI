@@ -9,6 +9,7 @@ package com.nuvio.tv.ui.screens.player
 import com.nuvio.tv.ui.util.towardEnd
 import com.nuvio.tv.ui.util.isRtlLayout
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.key
 import androidx.compose.ui.layout.boundsInWindow
 import android.graphics.RectF
 import com.nuvio.tv.ui.screens.detail.formatPlaybackTime
@@ -70,6 +71,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
@@ -231,6 +233,17 @@ fun PlayerScreen(
 ) {
     PlayerSeekThumbsHook(viewModel)
     val uiState by viewModel.uiState.collectAsState()
+    var liveChoice by remember(uiState.currentVideoId, uiState.internalPlayerEngine) { mutableStateOf("off") }
+    var liveMenu by remember(uiState.currentVideoId, uiState.internalPlayerEngine) { mutableStateOf(false) }
+    if (liveMenu) {
+        LiveCaptionMenu(liveChoice, onSelect = { value ->
+            if (value != "off" && liveChoice == "off") {
+                viewModel.controller.autoSubtitleSelected = true
+                viewModel.controller.disableSubtitles()
+            }
+            liveChoice = value
+        }, dismiss = { liveMenu = false })
+    }
     val promptForRating by viewModel.promptToRateAfterWatching.collectAsState(initial = false)
     var ratingRequested by androidx.compose.runtime.saveable.rememberSaveable(uiState.currentVideoId) { mutableStateOf(false) }
     fun stopPlaybackAndOfferRating() {
@@ -1258,6 +1271,13 @@ fun PlayerScreen(
                     val fallbackSubtitleTextSizePx = with(LocalDensity.current) {
                         (SUBTITLE_BASE_TEXT_SP * renderedSubtitleStyle.size / 100f).sp.toPx()
                     }
+                    if (liveChoice != "off" && uiState.internalPlayerEngine != InternalPlayerEngine.MVP_PLAYER) {
+                        viewModel.exoPlayer?.let { activePlayer ->
+                            key(uiState.selectedAudioTrackIndex) {
+                                LiveCaptionOverlay(activePlayer, viewModel.controller.currentStreamUrl, liveChoice, uiState.showControls)
+                            }
+                        }
+                    }
                     StyledSubtitleOverlayHost(
                         viewModel = viewModel,
                         style = renderedSubtitleStyle,
@@ -1646,7 +1666,12 @@ fun PlayerScreen(
                 partyActive = partyState.party != null,
                 onShowAudioDialog = { viewModel.onEvent(PlayerEvent.OnShowAudioOverlay) },
                 onShowSubtitleDialog = { viewModel.onEvent(PlayerEvent.OnShowSubtitleOverlay) },
-                onToggleSubtitles = { viewModel.onEvent(PlayerEvent.OnToggleSubtitles) },
+                onLiveCaptions = { liveMenu = true },
+                liveActive = liveChoice != "off",
+                onToggleSubtitles = {
+                    liveChoice = "off"
+                    viewModel.onEvent(PlayerEvent.OnToggleSubtitles)
+                },
                 onShowSpeedDialog = { viewModel.onEvent(PlayerEvent.OnShowSpeedDialog) },
                 onShowDiscTitles = { viewModel.onEvent(PlayerEvent.OnShowDiscTitles) },
                 onToggleAspectRatio = {
@@ -2120,9 +2145,9 @@ fun PlayerScreen(
             isLoadingAddons = uiState.isLoadingAddonSubtitles,
             useLibass = uiState.useLibass,
             isUsingMpv = uiState.internalPlayerEngine == InternalPlayerEngine.MVP_PLAYER,
-            onInternalTrackSelected = { viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
-            onAddonSubtitleSelected = { viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
-            onDisableSubtitles = { viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
+            onInternalTrackSelected = { liveChoice = "off"; viewModel.onEvent(PlayerEvent.OnSelectSubtitleTrack(it)) },
+            onAddonSubtitleSelected = { liveChoice = "off"; viewModel.onEvent(PlayerEvent.OnSelectAddonSubtitle(it)) },
+            onDisableSubtitles = { liveChoice = "off"; viewModel.onEvent(PlayerEvent.OnDisableSubtitles) },
             isSyncPanelOpen = uiState.subtitleSyncPanel != null,
             onOpenSyncPanel = { viewModel.onEvent(PlayerEvent.OnOpenSubtitleSyncPanel) },
             onEvent = { viewModel.onEvent(it) },
@@ -2962,6 +2987,8 @@ private fun PlayerControlsOverlay(
     partyActive: Boolean,
     onShowAudioDialog: () -> Unit,
     onShowSubtitleDialog: () -> Unit,
+    onLiveCaptions: () -> Unit,
+    liveActive: Boolean,
     onToggleSubtitles: () -> Unit,
     onShowSpeedDialog: () -> Unit,
     onShowDiscTitles: () -> Unit,
@@ -3209,6 +3236,17 @@ private fun PlayerControlsOverlay(
                         )
                     }
 
+                    if (uiState.internalPlayerEngine != InternalPlayerEngine.MVP_PLAYER) {
+                        ControlButton(
+                            icon = Icons.Default.Translate,
+                            contentDescription = stringResource(R.string.live_cc_title),
+                            onClick = onLiveCaptions,
+                            upFocusRequester = progressUpTarget,
+                            onDownKey = onHideControls,
+                            onFocused = onResetHideTimer,
+                            contentColor = if (liveActive) Color(0xFF68E2BE) else Color.White,
+                        )
+                    }
                     if (hasSubtitleControl) {
                         ControlButton(
                             icon = Icons.Default.ClosedCaption,

@@ -1,0 +1,45 @@
+name: ReSeq AI Android TV
+on:
+  push:
+    branches: [feature/live-subtitles]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live-captions-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  arm32:
+    if: github.ref == 'refs/heads/feature/live-subtitles'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/gradle
+      - name: Verify offline translation files and translate a sample in each language
+        run: |
+          python3 tools/live-captions/prepare.py
+          node tools/live-captions/smoke.cjs
+      - name: Build ARM32 test APK
+        run: |
+          ./gradlew :app:assembleFullDebug --init-script scripts/ci.gradle \
+            -Pandroid.injected.build.abi=armeabi-v7a -PuseLocalFfmpegDecoder=false \
+            -Pkotlin.compiler.execution.strategy=in-process --no-parallel --max-workers=2 --no-daemon
+          cp app/build/outputs/apk/full/debug/*-armeabi-v7a-debug.apk ReSeq-AI-arm32.apk
+          unzip -Z1 ReSeq-AI-arm32.apk > packaged-files.txt
+          grep -q '^lib/armeabi-v7a/libsherpa-onnx-jni.so$' packaged-files.txt
+          grep -q '^assets/live/bergamot-translator-worker.wasm$' packaged-files.txt
+          for lang in nl de fr; do grep -q "^assets/live/model.en$lang.intgemm.alphas.bin$" packaged-files.txt; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReSeq-AI-arm32
+          path: ReSeq-AI-arm32.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Test timing and speech segmentation
+        run: |
+          ./gradlew :app:testFullDebugUnitTest --tests '*CaptionTimelineTest' --tests '*SpeechSegmenterTest' \
+            -Pandroid.injected.build.abi=armeabi-v7a -PuseLocalFfmpegDecoder=false \
+            -Pkotlin.compiler.execution.strategy=in-process --no-parallel --max-workers=2 --no-daemon

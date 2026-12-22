@@ -1,0 +1,9 @@
+<resources>
+    <string name="live_cc_title">Live ondertiteling · Bèta</string>
+    <string name="live_cc_info">Engels gesproken audio · Werkt offline na installatie. De tekst kan iets achterlopen.</string>
+    <string name="live_cc_off">Uit</string>
+    <string name="live_cc_auto">Android-voorkeur (%1$s)</string>
+    <string name="live_cc_download">Engels spraakmodel downloaden (%1$d MB)</string>
+    <string name="live_cc_failed">Live ondertiteling niet beschikbaar. Kies Engels of zet live ondertiteling uit.</string>
+    <string name="live_cc_no_audio">Geen gedecodeerd geluid. Probeer audio-passthrough uit te zetten.</string>
+</resources>

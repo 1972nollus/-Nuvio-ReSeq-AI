@@ -1,0 +1,9 @@
+<resources>
+    <string name="live_cc_title">Live subtitles · Beta</string>
+    <string name="live_cc_info">English audio · Works offline after setup. Subtitles may lag behind the dialogue.</string>
+    <string name="live_cc_off">Off</string>
+    <string name="live_cc_auto">Android preference (%1$s)</string>
+    <string name="live_cc_download">Download English speech model (%1$d MB)</string>
+    <string name="live_cc_failed">Live subtitles unavailable. Try English or disable live subtitles.</string>
+    <string name="live_cc_no_audio">No decoded audio. Try switching off audio passthrough.</string>
+</resources>

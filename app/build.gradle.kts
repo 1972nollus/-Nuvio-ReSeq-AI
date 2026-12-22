@@ -384,6 +384,7 @@ android {
     }
 
     sourceSets {
+        getByName("full") { assets.srcDir(layout.buildDirectory.dir("generated/live-assets")) }
         getByName("mobile") {
             baselineProfiles.srcDir("src/mobile/baselineProfiles")
             java.srcDir("src/full/java")
@@ -453,7 +454,8 @@ androidComponents {
         variant.sources.assets?.addGeneratedSourceDirectory(stamp, WriteReleaseRevision::outputDirectory)
     }
     onVariants(selector().withBuildType("debug").withFlavor("distribution" to "full")) { variant ->
-        variant.applicationId.set("io.github.abbaskip.nuvioreseq.iptvdebug")
+        if (!stabilityFixtures) variant.applicationId.set("io.github.nollus1972.nuvioreseq.ai")
+        else variant.applicationId.set("io.github.abbaskip.nuvioreseq.iptvdebug")
     }
     if (stabilityFixtures) {
         onVariants(selector().withBuildType("debug").withFlavor("distribution" to "mobile")) { variant ->

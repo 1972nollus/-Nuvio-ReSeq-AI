@@ -36,6 +36,7 @@ internal class SherpaSpeechToText(
         ),
     )
 
+    @Synchronized
     override fun transcribe(samples: FloatArray): List<Pair<Double, String>> {
         val stream = recognizer.createStream()
         try {

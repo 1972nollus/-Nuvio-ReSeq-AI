@@ -1,0 +1,38 @@
+{
+  "lex.50.50.ende.s2t.bin": [
+    "main-workspace/translations-models/db204e54-8565-4bba-aa52-1e857bcc68a5.bin",
+    "f03eb8245042feb7a5800815b8d0dc215d7a60691632405b65c461d250cedbe6"
+  ],
+  "lex.50.50.enfr.s2t.bin": [
+    "main-workspace/translations-models/7178ceaa-3ae6-49cb-a7f0-a72bdded2d9b.bin",
+    "38fb44bad1fd5f1e6bfdcf15cc8baa09d61aad2a4f9c587914e24e7b5c25c32c"
+  ],
+  "lex.50.50.ennl.s2t.bin": [
+    "main-workspace/translations-models/3055493f-e59d-41f8-a681-823e3ab5ef8d.bin",
+    "f780a6d74af4b141f551dcc0da56bab44a05a90ef53d63381269710f35eaa41b"
+  ],
+  "model.ende.intgemm.alphas.bin": [
+    "main-workspace/translations-models/8a830d1c-e167-4238-8473-4065c65c02d2.bin",
+    "b3e980d6602ab0bdfe8d9315cb5fc282a16bb1c8dccf38e70945c584551c4318"
+  ],
+  "model.enfr.intgemm.alphas.bin": [
+    "main-workspace/translations-models/762a23ff-317e-4f0d-95ff-e9d95674a521.bin",
+    "0678019c4d74c8c81d2de17e3e58d3aba5f5eb48f5595d9240c17f69d30461de"
+  ],
+  "model.ennl.intgemm.alphas.bin": [
+    "main-workspace/translations-models/668ec699-5377-452e-89b9-7195d58f0047.bin",
+    "906690a58a0d72aff28bd4b941cbd0984d1e0a62958c0b21aebae378a656d822"
+  ],
+  "vocab.ende.spm": [
+    "main-workspace/translations-models/a5117ec6-0b87-4ae1-9c2e-5151de59af1d.spm",
+    "417668f2ed297970febafb5b079a9d5ebc4ed0b3550ac8386d67a90473a09bd7"
+  ],
+  "vocab.enfr.spm": [
+    "main-workspace/translations-models/808114a9-eff2-47c3-a981-b7119105c40c.spm",
+    "4c84b95b62c930f0791466d73eb996841eef474c96d0c2f0e6c6d80640f2005a"
+  ],
+  "vocab.ennl.spm": [
+    "main-workspace/translations-models/18a0a000-37d5-45df-8952-6c19e0e65458.spm",
+    "43ba3922c3bba2b76ca2e2124837c96518b0e31300b7d6d5ccce55ee10d86393"
+  ]
+}
