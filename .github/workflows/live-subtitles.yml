@@ -27,11 +27,11 @@ jobs:
           ./gradlew :app:assembleFullDebug --init-script scripts/ci.gradle \
             -Pandroid.injected.build.abi=armeabi-v7a -PuseLocalFfmpegDecoder=false \
             -Pkotlin.compiler.execution.strategy=in-process --no-parallel --max-workers=2 --no-daemon
-          cp app/build/outputs/apk/full/debug/*-armeabi-v7a-debug.apk ReSeq-AI-arm32.apk
-          unzip -Z1 ReSeq-AI-arm32.apk > packaged-files.txt
-          grep -q '^lib/armeabi-v7a/libsherpa-onnx-jni.so$' packaged-files.txt
-          grep -q '^assets/live/bergamot-translator-worker.wasm$' packaged-files.txt
-          for lang in nl de fr; do grep -q "^assets/live/model.en$lang.intgemm.alphas.bin$" packaged-files.txt; done
+      - name: Locate and verify the ARM32 build
+        run: |
+          python3 tools/live-captions/collect.py
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify ReSeq-AI-arm32.apk
+          sha256sum ReSeq-AI-arm32.apk
       - uses: actions/upload-artifact@v4
         with:
           name: ReSeq-AI-arm32
