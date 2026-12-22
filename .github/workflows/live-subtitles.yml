@@ -25,12 +25,17 @@ jobs:
       - name: Build ARM32 test APK
         run: |
           ./gradlew :app:assembleFullDebug --init-script scripts/ci.gradle \
-            -Pandroid.injected.build.abi=armeabi-v7a -PuseLocalFfmpegDecoder=false \
+            -PliveCaptionsArm32=true -PuseLocalFfmpegDecoder=false \
             -Pkotlin.compiler.execution.strategy=in-process --no-parallel --max-workers=2 --no-daemon
       - name: Locate and verify the ARM32 build
         run: |
           python3 tools/live-captions/collect.py
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify ReSeq-AI-arm32.apk
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree ReSeq-AI-arm32.apk AndroidManifest.xml > manifest.txt
+          if grep 'android:testOnly.*0xffffffff' manifest.txt; then
+            echo "APK requires adb install -t"
+            exit 1
+          fi
           sha256sum ReSeq-AI-arm32.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -41,5 +46,5 @@ jobs:
       - name: Test timing and speech segmentation
         run: |
           ./gradlew :app:testFullDebugUnitTest --tests '*CaptionTimelineTest' --tests '*SpeechSegmenterTest' \
-            -Pandroid.injected.build.abi=armeabi-v7a -PuseLocalFfmpegDecoder=false \
+            -PliveCaptionsArm32=true -PuseLocalFfmpegDecoder=false \
             -Pkotlin.compiler.execution.strategy=in-process --no-parallel --max-workers=2 --no-daemon

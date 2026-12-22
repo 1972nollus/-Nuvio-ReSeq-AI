@@ -24,7 +24,7 @@ Voer deze stappen in de hoofdmap uit met Python 3, Node 20 of hoger, Java 17 en 
 ```sh
 python3 tools/live-captions/prepare.py
 node tools/live-captions/smoke.cjs
-./gradlew :app:assembleFullDebug -Pandroid.injected.build.abi=armeabi-v7a -PuseLocalFfmpegDecoder=false
+./gradlew :app:assembleFullDebug -PliveCaptionsArm32=true -PuseLocalFfmpegDecoder=false
 ./gradlew :app:testFullDebugUnitTest --tests '*CaptionTimelineTest' --tests '*SpeechSegmenterTest'
 ```
 

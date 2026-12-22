@@ -138,6 +138,7 @@ fun truthy(value: String?): Boolean {
         value.equals("yes", ignoreCase = true)
 }
 
+val liveCaptionsArm32 = providers.gradleProperty("liveCaptionsArm32").orNull == "true"
 val buildingAppBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 val useDebugReleaseSigning = env("CI_USE_DEBUG_SIGNING").equals("true", ignoreCase = true)
 val useLocalFfmpegDecoder = truthy(
@@ -353,9 +354,10 @@ android {
         abi {
             isEnable = !buildingAppBundle
             reset()
-            if (localBetaNumber != null) include("armeabi-v7a", "arm64-v8a")
+            if (liveCaptionsArm32) include("armeabi-v7a")
+            else if (localBetaNumber != null) include("armeabi-v7a", "arm64-v8a")
             else include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-            isUniversalApk = localBetaNumber == null
+            isUniversalApk = localBetaNumber == null && !liveCaptionsArm32
         }
     }
 
